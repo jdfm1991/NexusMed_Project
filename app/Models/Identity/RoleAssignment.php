@@ -14,6 +14,12 @@ class RoleAssignment extends Model
 
     protected $table = 'identity.role_assignments';
 
+    /**
+     * La tabla no tiene created_at/updated_at.
+     * Usa assigned_at y revoked_at en su lugar.
+     */
+    public $timestamps = false;
+
     protected $fillable = [
         'user_id',
         'role_id',

@@ -43,4 +43,19 @@ class RoleResource extends Resource
             'edit' => EditRole::route('/{record}/edit'),
         ];
     }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()->is_super_admin;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return auth()->user()->is_super_admin;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return auth()->user()->is_super_admin;
+    }
 }

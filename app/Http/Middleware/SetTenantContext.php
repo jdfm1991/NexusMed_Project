@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Identity\Tenant;
+use App\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,13 +14,15 @@ class SetTenantContext
     public function handle(Request $request, Closure $next): Response
     {
         $tenantId = session('current_tenant_id');
+        $tenant = $tenantId ? Tenant::find($tenantId) : null;
 
-        if ($tenantId) {
-            // Establecer para RLS
-            DB::statement("SET app.current_tenant_id = ?", [$tenantId]);
+        app(TenantContext::class)->set($tenant);
+
+        if ($tenant) {
+            // set_config acepta parámetros vinculados, SET no
+            DB::statement("SELECT set_config('app.current_tenant_id', ?, false)", [$tenant->id]);
         } else {
-            // Limpiar si no hay tenant
-            DB::statement("SET app.current_tenant_id = ''");
+            DB::statement("SELECT set_config('app.current_tenant_id', '', false)");
         }
 
         return $next($request);
