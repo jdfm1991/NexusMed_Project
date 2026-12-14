@@ -43,4 +43,18 @@ class RoleAssignmentResource extends Resource
             'edit' => EditRoleAssignment::route('/{record}/edit'),
         ];
     }
+
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        $query = parent::getEloquentQuery();
+
+        $user = auth()->user();
+
+        // Super-admin y Gerente Corporativo ven todas las asignaciones
+        if ($user && ($user->is_super_admin || $user->hasRole('Gerente Corporativo'))) {
+            return $query->withoutGlobalScope(\App\Scopes\TenantScope::class);
+        }
+
+        return $query;
+    }
 }
