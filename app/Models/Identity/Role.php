@@ -37,7 +37,7 @@ class Role extends Model
             'identity.role_permissions',
             'role_id',
             'permission_id'
-        )->withTimestamps();
+        );
     }
 
     public function roleAssignments(): HasMany

@@ -36,7 +36,7 @@ class User extends Authenticatable
         ];
     }
 
-     /**
+    /**
      * Laravel Auth espera el atributo "password".
      * Lo mapeamos a "password_hash".
      */
@@ -48,5 +48,13 @@ class User extends Authenticatable
     public function roleAssignments(): HasMany
     {
         return $this->hasMany(RoleAssignment::class, 'user_id');
+    }
+
+    public function hasRole(string $roleName): bool
+    {
+        return $this->roleAssignments()
+            ->whereHas('role', fn($q) => $q->where('name', $roleName))
+            ->whereNull('revoked_at')
+            ->exists();
     }
 }

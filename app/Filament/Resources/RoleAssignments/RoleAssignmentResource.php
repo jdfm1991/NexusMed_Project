@@ -50,7 +50,6 @@ class RoleAssignmentResource extends Resource
 
         $user = auth()->user();
 
-        // Super-admin y Gerente Corporativo ven todas las asignaciones
         if ($user && ($user->is_super_admin || $user->hasRole('Gerente Corporativo'))) {
             return $query->withoutGlobalScope(\App\Scopes\TenantScope::class);
         }
