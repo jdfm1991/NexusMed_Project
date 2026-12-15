@@ -14,13 +14,13 @@ class SetTenantContext
     public function handle(Request $request, Closure $next): Response
     {
         $tenantId = session('current_tenant_id');
-        $tenant = $tenantId ? Tenant::find($tenantId) : null;
 
-        app(TenantContext::class)->set($tenant);
+        if (auth()->user()?->is_super_admin) {
+            DB::statement("SELECT set_config('app.is_super_admin', 'true', false)");
+        }
 
-        if ($tenant) {
-            // set_config acepta parámetros vinculados, SET no
-            DB::statement("SELECT set_config('app.current_tenant_id', ?, false)", [$tenant->id]);
+        if ($tenantId) {
+            DB::statement("SELECT set_config('app.current_tenant_id', ?, false)", [$tenantId]);
         } else {
             DB::statement("SELECT set_config('app.current_tenant_id', '', false)");
         }

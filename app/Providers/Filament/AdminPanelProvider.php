@@ -39,10 +39,6 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->renderHook(
-                PanelsRenderHook::TOPBAR_END,
-                fn() => Blade::render('@include("filament.partials.tenant-indicator")'),
-            )
             ->widgets([
                 AccountWidget::class,
                 FilamentInfoWidget::class,
@@ -60,6 +56,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])->renderHook(
+                PanelsRenderHook::BODY_START,
+                fn() => Blade::render('@include("filament.partials.tenant-indicator")'),
+            );
     }
 }

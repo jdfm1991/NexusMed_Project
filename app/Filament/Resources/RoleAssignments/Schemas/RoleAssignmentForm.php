@@ -6,6 +6,7 @@ use App\Models\Identity\Role;
 use App\Models\Identity\Tenant;
 use App\Models\Identity\User;
 use Filament\Forms;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class RoleAssignmentForm
@@ -24,11 +25,6 @@ class RoleAssignmentForm
                     ->options(Role::where('is_active', true)->pluck('name', 'id'))
                     ->searchable()
                     ->required(),
-                Forms\Components\Select::make('tenant_id')
-                    ->label('Clínica')
-                    ->options(Tenant::where('is_active', true)->pluck('name', 'id'))
-                    ->searchable()
-                    ->nullable(),
                 Forms\Components\Select::make('scope')
                     ->label('Ámbito')
                     ->options([
@@ -37,7 +33,14 @@ class RoleAssignmentForm
                         'tenant' => 'Clínica',
                     ])
                     ->required()
-                    ->default('tenant'),
+                    ->default('tenant')
+                    ->live(), // Necesario para que el formulario reaccione al cambio
+                Forms\Components\Select::make('tenant_id')
+                    ->label('Clínica')
+                    ->options(Tenant::where('is_active', true)->pluck('name', 'id'))
+                    ->searchable()
+                    ->nullable()
+                    ->visible(fn (Get $get): bool => $get('scope') === 'tenant'), // Solo visible si scope es tenant
                 Forms\Components\DateTimePicker::make('assigned_at')
                     ->label('Asignado el')
                     ->default(now()),
