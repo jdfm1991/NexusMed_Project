@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models\Parties;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Party extends Model
+{
+    use HasUuids;
+    use SoftDeletes;
+
+    protected $table = 'parties.parties';
+
+    protected $fillable = [
+        'type',
+        'name',
+        'tax_id',
+        'tax_id_type',
+        'email',
+        'phone',
+        'address',
+        'metadata',
+        'is_active',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'metadata' => 'array',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    public function partyRoles(): HasMany
+    {
+        return $this->hasMany(PartyRole::class, 'party_id');
+    }
+
+    public function isPerson(): bool
+    {
+        return $this->type === 'person';
+    }
+
+    public function isOrganization(): bool
+    {
+        return $this->type === 'organization';
+    }
+}

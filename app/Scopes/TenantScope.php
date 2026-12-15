@@ -12,11 +12,19 @@ class TenantScope implements Scope
     {
         $tenantId = session('current_tenant_id');
 
-        if ($tenantId) {
-            $builder->where(function ($query) use ($tenantId, $model) {
-                $query->where($model->getTable() . '.tenant_id', $tenantId)
-                    ->orWhereIn($model->getTable() . '.scope', ['platform', 'group']);
-            });
+        if (! $tenantId) {
+            return; // Sin tenant activo, no filtra (Super-admin/Gerente Corp)
         }
+
+        $table = $model->getTable();
+
+        $builder->where(function ($query) use ($table, $tenantId) {
+            $query->where($table . '.tenant_id', $tenantId);
+
+            // Si la tabla tiene columna 'scope', incluir platform/group
+            if (\Illuminate\Support\Facades\Schema::hasColumn($table, 'scope')) {
+                $query->orWhereIn($table . '.scope', ['platform', 'group']);
+            }
+        });
     }
 }
