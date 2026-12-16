@@ -95,7 +95,7 @@ final class IssueInvoiceAction
             $this->createFiscalSnapshot($document, $response);
 
             // 12. Generar honorarios (PAYROLL) desde las líneas de tipo 'professional_fee'
-            //$this->fees->generate($document);
+            $this->fees->generate($document);
 
             // 13. Crear cuenta por cobrar (FINANCE)
             //$this->receivables->createFromDocument($document);

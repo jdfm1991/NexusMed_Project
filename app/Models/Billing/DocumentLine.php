@@ -31,6 +31,7 @@ class DocumentLine extends Model
         'tax_rate',
         'tax_amount',
         'line_total',
+        'distribution_rule_id',
     ];
 
     protected function casts(): array
@@ -73,5 +74,10 @@ class DocumentLine extends Model
     public function isProfessionalFee(): bool
     {
         return $this->line_type === 'professional_fee';
+    }
+
+    public function distributionRule(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Catalog\DistributionRule::class, 'distribution_rule_id');
     }
 }

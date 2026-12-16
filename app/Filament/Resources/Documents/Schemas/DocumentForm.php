@@ -74,6 +74,18 @@ class DocumentForm
                             ->options(Product::pluck('name', 'id'))
                             ->searchable()
                             ->nullable(),
+                        Select::make('distribution_rule_id')
+                            ->label('Regla de Distribución')
+                            ->options(
+                                \App\Models\Catalog\DistributionRule::with('service')
+                                    ->get()
+                                    ->mapWithKeys(fn($rule) => [
+                                        $rule->id => ($rule->service?->name ?? 'Servicio') . ' — ' . $rule->component_type . ' (' . $rule->percentage . '%)',
+                                    ])
+                            )
+                            ->searchable()
+                            ->nullable()
+                            ->helperText('Obligatorio para líneas de tipo "Honorario Profesional".'),
                         TextInput::make('description')
                             ->label('Descripción')
                             ->required()
