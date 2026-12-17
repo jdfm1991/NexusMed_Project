@@ -98,7 +98,7 @@ final class IssueInvoiceAction
             $this->fees->generate($document);
 
             // 13. Crear cuenta por cobrar (FINANCE)
-            //$this->receivables->createFromDocument($document);
+            $this->receivables->createFromDocument($document);
 
             return $document->fresh();
         });
