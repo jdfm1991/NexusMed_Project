@@ -15,6 +15,8 @@ class AuditEvent extends Model
 
     protected $table = 'reporting.audit_events';
 
+    public $timestamps = false;
+
     protected $fillable = [
         'tenant_id',
         'actor_user_id',

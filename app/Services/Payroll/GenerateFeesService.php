@@ -41,7 +41,7 @@ final class GenerateFeesService
             }
 
             // Crear el honorario
-            Fee::create([
+            $fee = Fee::create([
                 'tenant_id' => $document->tenant_id,
                 'document_id' => $document->id,
                 'document_line_id' => $line->id,
@@ -53,6 +53,8 @@ final class GenerateFeesService
                 'exchange_rate' => $document->exchange_rate,
                 'status' => 'pending',
             ]);
+
+            \App\Services\Reporting\AuditService::logFeeGenerated($fee);
         }
     }
 }
