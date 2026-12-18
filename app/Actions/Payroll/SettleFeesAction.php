@@ -72,6 +72,8 @@ final class SettleFeesAction
                 $fee->update(['status' => 'settled']);
             }
 
+            \App\Services\Reporting\AuditService::logSettlementPaid($settlement);
+
             return $settlement->fresh();
         });
     }

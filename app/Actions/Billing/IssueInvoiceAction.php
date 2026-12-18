@@ -94,6 +94,8 @@ final class IssueInvoiceAction
             // 11. Crear snapshot fiscal (inmutable)
             $this->createFiscalSnapshot($document, $response);
 
+            \App\Services\Reporting\AuditService::logInvoiceIssued($document);
+
             // 12. Generar honorarios (PAYROLL) desde las líneas de tipo 'professional_fee'
             $this->fees->generate($document);
 

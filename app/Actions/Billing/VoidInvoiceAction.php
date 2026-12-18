@@ -58,6 +58,8 @@ final class VoidInvoiceAction
                 ]);
             }
 
+            \App\Services\Reporting\AuditService::logInvoiceVoided($invoice, $creditNote);
+
             // 7. Honorarios: NO se tocan (D-88, RN-PY-07)
 
             return $creditNote;

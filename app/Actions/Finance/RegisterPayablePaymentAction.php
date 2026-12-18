@@ -68,6 +68,8 @@ final class RegisterPayablePaymentAction
                 'exchange_rate' => $exchangeRate,
             ]);
 
+            \App\Services\Reporting\AuditService::logPayablePaymentRegistered($payment);
+
             // 5. Actualizar el saldo y estado de la CxP
             $newPaid = $payable->paid_amount + $amount;
             $newBalance = $payable->balance - $amount;

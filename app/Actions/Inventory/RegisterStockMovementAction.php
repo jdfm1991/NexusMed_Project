@@ -60,7 +60,7 @@ final class RegisterStockMovementAction
             if ($newStock < 0) {
                 throw new \RuntimeException(
                     "Stock insuficiente para el producto {$productId}. " .
-                    "Stock actual: {$stockItem->current_stock}, movimiento: {$delta}."
+                        "Stock actual: {$stockItem->current_stock}, movimiento: {$delta}."
                 );
             }
 
@@ -73,6 +73,8 @@ final class RegisterStockMovementAction
                 'unit_cost' => $unitCost,
                 'reference' => $reference,
             ]);
+
+            \App\Services\Reporting\AuditService::logStockMovement($movement);
 
             // 5. Actualizar el stock
             $stockItem->update(['current_stock' => $newStock]);

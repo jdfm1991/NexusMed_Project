@@ -92,6 +92,8 @@ final class IssueNoteAction
             // 11. Crear snapshot fiscal
             $this->createFiscalSnapshot($note, $response);
 
+            \App\Services\Reporting\AuditService::logInvoiceIssued($note);
+
             return $note->fresh();
         });
     }
