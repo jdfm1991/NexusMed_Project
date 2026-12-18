@@ -61,7 +61,7 @@ final class PaySettlementAction
                 ->update(['status' => 'paid']);
 
             // 8. Registrar el pago neto en FINANCE (pendiente hasta Sprint 6)
-            // TODO: crear el movimiento de caja / pago al profesional en FINANCE
+            $this->registerPayableToProfessional($settlement, $neto, $tenant);
 
             return $settlement->fresh();
         });
@@ -139,5 +139,33 @@ final class PaySettlementAction
             ->first();
 
         return $lastFee ? (float) $lastFee->exchange_rate : 550.0;
+    }
+
+    private function registerPayableToProfessional(
+        Settlement $settlement,
+        float $neto,
+        Tenant $tenant
+    ): void {
+        // Crear la CxP al profesional
+        $payable = \App\Models\Finance\Payable::create([
+            'tenant_id' => $settlement->tenant_id,
+            'destination_type' => 'professional',
+            'destination_party_id' => $settlement->professional_party_id,
+            'source_document_id' => null,
+            'amount' => $neto,
+            'paid_amount' => 0,
+            'balance' => $neto,
+            'status' => 'pending',
+        ]);
+
+        // Registrar el pago (con CashMovement de salida)
+        app(\App\Actions\Finance\RegisterPayablePaymentAction::class)->execute(
+            $payable,
+            $neto,
+            'transfer', // Forma de pago por defecto; en producción, se elige
+            'VES',
+            550, // Tasa por defecto; en producción, se usa la del día
+            "Pago liquidación {$settlement->id}",
+        );
     }
 }

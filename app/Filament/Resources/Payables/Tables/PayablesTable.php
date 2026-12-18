@@ -8,6 +8,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
@@ -100,6 +101,24 @@ class PayablesTable
                             ->numeric()
                             ->required()
                             ->default(fn(Payable $record) => $record->balance),
+                        Select::make('payment_method')
+                            ->label('Forma de Pago')
+                            ->options([
+                                'cash_ves' => 'Efectivo Bs',
+                                'cash_usd' => 'Efectivo USD',
+                                'transfer' => 'Transferencia',
+                                'pos' => 'Punto de Venta',
+                                'other' => 'Otro',
+                            ])
+                            ->required(),
+                        Select::make('currency')
+                            ->label('Moneda')
+                            ->options([
+                                'VES' => 'Bolívares',
+                                'USD' => 'Dólares',
+                            ])
+                            ->default('VES')
+                            ->required(),
                         TextInput::make('exchange_rate')
                             ->label('Tasa de Cambio')
                             ->numeric()
@@ -111,30 +130,14 @@ class PayablesTable
                     ])
                     ->action(function (Payable $record, array $data): void {
                         try {
-                            DB::transaction(function () use ($record, $data) {
-                                $amount = $data['amount'];
-
-                                if ($amount > $record->balance) {
-                                    throw new \RuntimeException("El monto ({$amount}) excede el saldo ({$record->balance}).");
-                                }
-
-                                PayablePayment::create([
-                                    'tenant_id' => $record->tenant_id,
-                                    'payable_id' => $record->id,
-                                    'cash_movement_id' => null, // TODO: registrar en CashMovement en Bloque 7
-                                    'amount' => $amount,
-                                    'exchange_rate' => $data['exchange_rate'],
-                                ]);
-
-                                $newPaid = $record->paid_amount + $amount;
-                                $newBalance = $record->balance - $amount;
-
-                                $record->update([
-                                    'paid_amount' => $newPaid,
-                                    'balance' => $newBalance,
-                                    'status' => $newBalance <= 0 ? 'paid' : 'partial',
-                                ]);
-                            });
+                            app(\App\Actions\Finance\RegisterPayablePaymentAction::class)->execute(
+                                $record,
+                                $data['amount'],
+                                $data['payment_method'],
+                                $data['currency'],
+                                $data['exchange_rate'],
+                                $data['reference'] ?? null,
+                            );
 
                             Notification::make()
                                 ->title('Pago registrado')
