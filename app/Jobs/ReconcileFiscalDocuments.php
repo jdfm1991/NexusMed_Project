@@ -18,16 +18,19 @@ class ReconcileFiscalDocuments implements ShouldQueue
     public function handle(MockPrinterService $printer): void
     {
         // 1. Documentos en 'sent' que llevan más del umbral sin respuesta
-        $thresholdMinutes = config('billing.sent_to_contingency_minutes', 60);
-
+        // Traer TODOS los documentos en 'sent' (sin filtrar por umbral en SQL)
         $sentDocs = Document::withoutGlobalScopes()
             ->where('status', 'sent')
-            ->where('updated_at', '<', now()->subMinutes($thresholdMinutes))
             ->get();
 
         foreach ($sentDocs as $doc) {
-            $doc->update(['status' => 'contingency']);
-            Log::warning("Documento {$doc->id} pasado a contingencia por umbral de {$thresholdMinutes} minutos.");
+            // Leer el umbral específico del tenant del documento
+            $threshold = $this->getThresholdMinutes($doc->tenant_id);
+
+            if ($doc->updated_at < now()->subMinutes($threshold)) {
+                $doc->update(['status' => 'contingency']);
+                Log::warning("Documento {$doc->id} pasado a contingencia por umbral de {$threshold} minutos.");
+            }
         }
 
         // 2. Documentos en 'contingency' que pueden regularizarse
@@ -80,7 +83,7 @@ class ReconcileFiscalDocuments implements ShouldQueue
                     'name' => $client->name,
                     'address' => $client->address,
                 ],
-                'lines' => $document->lines->map(fn ($line) => [
+                'lines' => $document->lines->map(fn($line) => [
                     'line_type' => $line->line_type,
                     'description' => $line->description,
                     'quantity' => (float) $line->quantity,
@@ -95,5 +98,15 @@ class ReconcileFiscalDocuments implements ShouldQueue
                 'total' => (float) $document->total,
             ],
         ];
+    }
+
+    private function getThresholdMinutes(string $tenantId): int
+    {
+        $tenant = \App\Models\Identity\Tenant::find($tenantId);
+        $threshold = $tenant->settings['sent_to_contingency_minutes'] ?? null;
+
+        return $threshold !== null
+            ? (int) $threshold
+            : config('billing.sent_to_contingency_minutes', 60);
     }
 }
