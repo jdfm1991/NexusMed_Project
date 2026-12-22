@@ -56,7 +56,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ])->renderHook(
+            ])
+            ->renderHook(
                 PanelsRenderHook::BODY_START,
                 fn() => Blade::render('@include("filament.partials.tenant-indicator")'),
             );
