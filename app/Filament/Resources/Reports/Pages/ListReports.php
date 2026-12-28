@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Reports\Pages;
 
 use App\Filament\Resources\Reports\ReportResource;
 use App\Services\Reporting\CashClosingService;
+use App\Services\Reporting\MorbidityReportService;
 use App\Services\Reporting\ReceivablesPayablesService;
 use App\Services\Reporting\SalesBookService;
 use App\Services\Reporting\SalesByPeriodService;
@@ -144,6 +145,51 @@ class ListReports extends ListRecords
                             ->send();
                     }
                 }),
+
+            Action::make('morbidity')
+                ->label('Reporte de Morbilidad')
+                ->icon('heroicon-o-heart')
+                ->form([
+                    TextInput::make('period')
+                        ->label('Período (YYYY-MM)')
+                        ->required()
+                        ->default(now()->format('Y-m')),
+                    Select::make('admission_type')
+                        ->label('Tipo de Ingreso')
+                        ->options([
+                            '' => 'Todos',
+                            'ambulatory' => 'Ambulatorio',
+                            'hospitalization' => 'Hospitalización',
+                            'emergency' => 'Emergencia',
+                        ])
+                        ->default(''),
+                ])
+                ->action(function (array $data): void {
+                    try {
+                        $tenantId = session('current_tenant_id');
+                        $report = app(MorbidityReportService::class)->generate(
+                            $tenantId,
+                            $data['period'],
+                            $data['admission_type'] ?: null,
+                        );
+
+                        $this->saveReport('morbidity', $tenantId, $report);
+
+                        Notification::make()
+                            ->title('Reporte de Morbilidad generado')
+                            ->body("Total diagnósticos: {$report['summary']['total_diagnoses']}")
+                            ->success()
+                            ->send();
+                    } catch (\Throwable $e) {
+                        Notification::make()
+                            ->title('Error al generar reporte')
+                            ->body($e->getMessage())
+                            ->danger()
+                            ->send();
+                    }
+                }),
+
+
         ];
     }
 
