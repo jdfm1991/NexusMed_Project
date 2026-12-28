@@ -9,3 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('nexusmed:fiscal-jobs')->everyFifteenMinutes();
+
+Schedule::command('nexusmed:sync-bcv')->dailyAt('00:00');

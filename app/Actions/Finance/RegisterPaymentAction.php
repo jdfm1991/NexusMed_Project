@@ -46,6 +46,10 @@ final class RegisterPaymentAction
             throw new \RuntimeException('No hay una sesión de caja abierta. Abre una caja antes de registrar cobros.');
         }
 
+        if ($exchangeRate <= 0) {
+            $exchangeRate = app(\App\Services\Catalog\ExchangeRateService::class)->resolve('USD', now()->toDateString());
+        }
+
         return DB::transaction(function () use ($receivable, $amount, $paymentMethod, $currency, $exchangeRate, $reference, $cashSession) {
             // 3. Crear el movimiento de caja
             $cashMovement = CashMovement::create([

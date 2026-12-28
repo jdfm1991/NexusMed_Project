@@ -52,6 +52,15 @@ final class IssueInvoiceAction
             throw new \RuntimeException('El documento no tiene tasa de cambio válida.');
         }
 
+        
+        if (! $document->exchange_rate || $document->exchange_rate <= 0) {
+            $exchangeRate = app(\App\Services\Catalog\ExchangeRateService::class)->resolve(
+                $document->currency === 'VES' ? 'USD' : $document->currency,
+                now()->toDateString(),
+            );
+            $document->update(['exchange_rate' => $exchangeRate]);
+        }
+
         return DB::transaction(function () use ($document) {
             // 5. Bloquear la secuencia de numeración (D-83)
             $sequence = NumberingSequence::withoutGlobalScopes()
@@ -130,7 +139,7 @@ final class IssueInvoiceAction
                     'name' => $client->name,
                     'address' => $client->address,
                 ],
-                'lines' => $document->lines->map(fn (DocumentLine $line) => [
+                'lines' => $document->lines->map(fn(DocumentLine $line) => [
                     'line_type' => $line->line_type,
                     'description' => $line->description,
                     'quantity' => (float) $line->quantity,
