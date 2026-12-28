@@ -50,12 +50,18 @@ final class MorbidityReportService
                 'total' => $group->count(),
                 'primary_count' => $group->where('is_primary', true)->count(),
                 'secondary_count' => $group->where('is_primary', false)->count(),
-                'diagnoses' => $group->map(fn (AdmissionDiagnosis $d) => [
+                'diagnoses' => $group->map(fn(AdmissionDiagnosis $d) => [
                     'id' => $d->id,
                     'admission_id' => $d->admission_id,
                     'admission_number' => $d->admission?->admission_number,
                     'admission_type' => $d->admission?->type,
                     'patient_name' => $d->admission?->patient?->name,
+                    'patient_birth_date' => $d->admission?->patient?->birth_date?->toDateString(),
+                    'patient_age' => $d->admission?->patient?->birth_date
+                        ? $d->admission->patient->birth_date->age
+                        : null,
+                    'patient_sex' => $d->admission?->patient?->sex,
+                    'treating_professional_name' => $d->treatingProfessional?->name,
                     'cie10_code' => $d->cie10_code,
                     'description' => $d->description,
                     'is_primary' => $d->is_primary,
@@ -66,7 +72,7 @@ final class MorbidityReportService
         })->values()->toArray();
 
         // Ordenar por total descendente
-        usort($byChapter, fn ($a, $b) => $b['total'] <=> $a['total']);
+        usort($byChapter, fn($a, $b) => $b['total'] <=> $a['total']);
 
         return [
             'report_type' => 'morbidity',

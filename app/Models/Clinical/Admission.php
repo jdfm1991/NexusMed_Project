@@ -17,8 +17,17 @@ class Admission extends Model
     protected $table = 'clinical.admissions';
 
     protected $fillable = [
-        'tenant_id', 'admission_number', 'patient_party_id', 'type', 'status',
-        'admission_date', 'discharge_date', 'created_by', 'discharged_by', 'notes',
+        'tenant_id',
+        'admission_number',
+        'patient_party_id',
+        'treating_professional_party_id',
+        'type',
+        'status',
+        'admission_date',
+        'discharge_date',
+        'created_by',
+        'discharged_by',
+        'notes',
     ];
 
     protected function casts(): array
@@ -44,7 +53,20 @@ class Admission extends Model
         return $this->hasMany(AdmissionDiagnosis::class, 'admission_id');
     }
 
-    public function isOpen(): bool { return $this->status === 'open'; }
-    public function isDischarged(): bool { return $this->status === 'discharged'; }
-    public function isInvoiced(): bool { return $this->status === 'invoiced'; }
+    public function isOpen(): bool
+    {
+        return $this->status === 'open';
+    }
+    public function isDischarged(): bool
+    {
+        return $this->status === 'discharged';
+    }
+    public function isInvoiced(): bool
+    {
+        return $this->status === 'invoiced';
+    }
+    public function treatingProfessional(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Parties\Party::class, 'treating_professional_party_id');
+    }
 }

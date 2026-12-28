@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Documents\Schemas;
 use App\Models\Catalog\Product;
 use App\Models\Catalog\Service;
 use App\Models\Parties\Party;
+use App\Services\Catalog\ExchangeRateService;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -40,7 +41,8 @@ class DocumentForm
                     ->label('Tasa de Cambio (Bs/USD)')
                     ->numeric()
                     ->required()
-                    ->default(550),
+                    ->default(fn() => app(ExchangeRateService::class)->resolve('USD'))
+                    ->helperText('Se carga automáticamente la tasa vigente. Puedes cambiarla si necesitas una tasa manual por excepción.'),
                 Select::make('currency')
                     ->label('Moneda')
                     ->options([

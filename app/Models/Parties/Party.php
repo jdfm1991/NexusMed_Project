@@ -19,6 +19,8 @@ class Party extends Model
         'name',
         'tax_id',
         'tax_id_type',
+        'birth_date',
+        'sex',
         'email',
         'phone',
         'address',
@@ -31,6 +33,7 @@ class Party extends Model
         return [
             'metadata' => 'array',
             'is_active' => 'boolean',
+            'birth_date' => 'date',
         ];
     }
 

@@ -27,6 +27,7 @@ final class RegisterDiagnosisAction
             'description' => $data['description'],
             'is_primary' => $data['is_primary'] ?? false,
             'diagnosed_by' => auth()->id(),
+            'treating_professional_party_id' => $data['treating_professional_party_id'] ?? null,
             'diagnosed_at' => now(),
         ]);
     }

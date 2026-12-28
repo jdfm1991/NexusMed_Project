@@ -185,6 +185,15 @@ class AdmissionsTable
                     ->color('info')
                     ->visible(fn(Admission $record): bool => $record->isOpen())
                     ->form([
+                        Select::make('treating_professional_party_id')
+                            ->label('Médico Tratante')
+                            ->options(
+                                \App\Models\Parties\Party::whereHas('partyRoles', function ($query) {
+                                    $query->where('role', 'professional');
+                                })->pluck('name', 'id')
+                            )
+                            ->searchable()
+                            ->nullable(),
                         Select::make('cie10_chapter_id')
                             ->label('Capítulo CIE-10')
                             ->options(\App\Models\Catalog\Cie10Chapter::where('is_active', true)->pluck('name', 'id'))

@@ -16,8 +16,15 @@ class AdmissionDiagnosis extends Model
     protected $table = 'clinical.admission_diagnoses';
 
     protected $fillable = [
-        'tenant_id', 'admission_id', 'cie10_chapter_id', 'cie10_code',
-        'description', 'is_primary', 'diagnosed_by', 'diagnosed_at',
+        'tenant_id',
+        'admission_id',
+        'cie10_chapter_id',
+        'cie10_code',
+        'description',
+        'is_primary',
+        'diagnosed_by',
+        'treating_professional_party_id',
+        'diagnosed_at',
     ];
 
     protected function casts(): array
@@ -36,5 +43,10 @@ class AdmissionDiagnosis extends Model
     public function chapter(): BelongsTo
     {
         return $this->belongsTo(Cie10Chapter::class, 'cie10_chapter_id');
+    }
+
+    public function treatingProfessional(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Parties\Party::class, 'treating_professional_party_id');
     }
 }

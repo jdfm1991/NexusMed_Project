@@ -22,6 +22,8 @@ class Document extends Model
         'document_type',
         'status',
         'client_party_id',
+        'patient_party_id',
+        'admission_number',
         'series',
         'number',
         'control_number',
@@ -107,5 +109,10 @@ class Document extends Model
     public function isDebitNote(): bool
     {
         return $this->document_type === 'debit_note';
+    }
+
+    public function patient(): BelongsTo
+    {
+        return $this->belongsTo(Party::class, 'patient_party_id');
     }
 }

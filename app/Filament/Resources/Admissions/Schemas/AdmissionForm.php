@@ -39,6 +39,15 @@ class AdmissionForm
                     ->required()
                     ->default(now())
                     ->disabled(fn(string $operation): bool => $operation === 'edit'),
+                Select::make('treating_professional_party_id')
+                    ->label('Médico Tratante')
+                    ->options(
+                        Party::whereHas('partyRoles', function ($query) {
+                            $query->where('role', 'professional');
+                        })->pluck('name', 'id')
+                    )
+                    ->searchable()
+                    ->nullable(),
                 Textarea::make('notes')
                     ->label('Notas')
                     ->columnSpanFull(),

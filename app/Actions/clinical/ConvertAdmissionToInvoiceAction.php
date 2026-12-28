@@ -26,6 +26,8 @@ final class ConvertAdmissionToInvoiceAction
                 'document_type' => 'invoice',
                 'status' => 'draft',
                 'client_party_id' => $admission->patient_party_id,
+                'patient_party_id' => $admission->patient_party_id,
+                'admission_number' => $admission->admission_number,
                 'series' => 'A',
                 'currency' => 'VES',
                 'exchange_rate' => app(\App\Services\Catalog\ExchangeRateService::class)->resolve('USD'),
