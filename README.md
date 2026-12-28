@@ -1,59 +1,123 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NexusMed — Sistema Administrativo y de Facturación Electrónica
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema administrativo y de facturación electrónica para clínicas privadas en Venezuela, bajo modelo multi-tenant (multiempresa).
 
-## About Laravel
+## Stack tecnológico
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Backend:** Laravel 12 + PHP 8.3
+- **Panel administrativo:** Filament 4.x
+- **Base de datos:** PostgreSQL 18
+- **Colas y caché:** Redis 8 (WSL2)
+- **Frontend:** Tailwind CSS 4 + Vite
+- **Control de versiones:** Git
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requisitos
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.3+
+- Composer 2.x
+- PostgreSQL 18+
+- Redis 8 (vía WSL2)
+- Node.js 20 LTS+
+- Git
 
-## Learning Laravel
+## Instalación
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+1. Clonar el repositorio:
+   ```bash
+   git clone https://github.com/tu-usuario/nexusmed.git
+   cd nexusmed
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2. Instalar dependencias:
+   ```bash
+   composer install
+   npm install
+   ```
 
-## Laravel Sponsors
+3. Configurar `.env`:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+4. Configurar la base de datos en `.env`:
+   ```env
+   DB_CONNECTION=pgsql
+   DB_HOST=127.0.0.1
+   DB_PORT=5432
+   DB_DATABASE=nexusmed
+   DB_USERNAME=nexusmed_app
+   DB_PASSWORD=tu_password
+   ```
 
-### Premium Partners
+5. Ejecutar migraciones:
+   ```bash
+   php artisan migrate
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+6. Sembrar datos base:
+   ```bash
+   php artisan nexusmed:seed-identity
+   php artisan nexusmed:seed-parties
+   php artisan nexusmed:seed-catalog
+   php artisan nexusmed:seed-professionals
+   php artisan db:seed --class=NumberingSequenceSeeder
+   php artisan db:seed --class=CashRegisterSeeder
+   ```
 
-## Contributing
+7. Compilar assets:
+   ```bash
+   npm run dev
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+8. Iniciar el servidor:
+   ```bash
+   php artisan serve
+   ```
 
-## Code of Conduct
+9. Acceder a `/admin` y crear un usuario Super-admin.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Módulos del MVP
 
-## Security Vulnerabilities
+| Módulo | Descripción |
+|---|---|
+| IDENTITY & ACCESS | Clínicas, usuarios, roles, permisos, multi-tenant |
+| PARTIES | Pacientes, clientes fiscales, aseguradoras, empresas, profesionales, proveedores |
+| CATALOG | Servicios, productos, categorías, unidades, reglas de distribución de honorarios |
+| BILLING | Facturas, notas de crédito, notas de débito, snapshot fiscal, Mock de imprenta digital |
+| PAYROLL | Honorarios generados, liquidaciones, pagos a profesionales, factura administrativa |
+| FINANCE | Cobros, caja, cuentas por cobrar, cuentas por pagar, multimoneda, arqueo |
+| INVENTORY | Stock, movimientos, compras a proveedores, kardex |
+| REPORTING & AUDIT | Auditoría inmutable, libro de ventas, ventas por período, CxC/CxP, cierre de caja |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Arquitectura
 
-## License
+- **8 esquemas PostgreSQL:** `identity`, `parties`, `catalog`, `billing`, `finance`, `payroll`, `inventory`, `reporting`.
+- **39 tablas** distribuidas en los 8 esquemas.
+- **RLS (Row-Level Security)** activo en todas las tablas de negocio para aislamiento multi-tenant.
+- **Patrón Adapter** para la integración con la imprenta digital (Mock en MVP).
+- **Colas Redis** para procesos asíncronos (reconciliación, contingencia).
+- **Auditoría inmutable** en `reporting.audit_events` (particionada mensualmente).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Comandos artisan
+
+| Comando | Descripción |
+|---|---|
+| `nexusmed:seed-identity` | Siembra permisos, roles y asignaciones |
+| `nexusmed:seed-parties` | Siembra especialidades médicas |
+| `nexusmed:seed-catalog` | Siembra catálogo base para un tenant |
+| `nexusmed:seed-professionals` | Siembra profesionales de ejemplo |
+| `nexusmed:mock-report` | Genera reporte mensual de números de control |
+| `nexusmed:sales-book` | Genera Libro de Ventas |
+| `nexusmed:report` | Genera reportes esenciales |
+| `nexusmed:fiscal-jobs` | Ejecuta jobs de reconciliación y contingencia |
+
+## Documentación adicional
+
+- `docs/integracion-fiscal.md` — Integración con el Mock fiscal.
+- `docs/flujo-completo.md` — Flujo completo de emisión, cobro, honorarios y reportes.
+- `docs/adr/` — Decisiones arquitectónicas (ADRs).
+
+## Licencia
+
+Propietario — NexusMed.

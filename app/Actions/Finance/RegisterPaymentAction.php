@@ -80,6 +80,11 @@ final class RegisterPaymentAction
                 'status' => $newBalance <= 0 ? 'paid' : 'partial',
             ]);
 
+            $receivable = Receivable::withoutGlobalScopes()
+                ->where('id', $receivable->id)
+                ->lockForUpdate()  // ← Bloqueo pesimista
+                ->first();
+
             return $payment->fresh();
         });
     }
