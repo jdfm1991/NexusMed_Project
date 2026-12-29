@@ -1,14 +1,14 @@
 <?php
 
-namespace Database\Factories;
+namespace Database\Factories\Catalog;
 
-use App\Models\Parties\PartyRole;
+use App\Models\Catalog\DistributionRule;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<PartyRole>
+ * @extends Factory<DistributionRule>
  */
-class PartyRoleFactory extends Factory
+class DistributionRuleFactory extends Factory
 {
     /**
      * Define the model's default state.

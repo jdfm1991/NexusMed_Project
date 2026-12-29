@@ -1,14 +1,14 @@
 <?php
 
-namespace Database\Factories;
+namespace Database\Factories\Payroll;
 
-use App\Models\Catalog\DistributionRule;
+use App\Models\Payroll\Fee;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<DistributionRule>
+ * @extends Factory<Fee>
  */
-class DistributionRuleFactory extends Factory
+class FeeFactory extends Factory
 {
     /**
      * Define the model's default state.

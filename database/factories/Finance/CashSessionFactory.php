@@ -1,24 +1,21 @@
 <?php
 
-namespace Database\Factories;
+namespace Database\Factories\Finance;
 
 use App\Models\Finance\CashSession;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
-/**
- * @extends Factory<CashSession>
- */
 class CashSessionFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    protected $model = CashSession::class;
+
     public function definition(): array
     {
         return [
-            //
+            'id' => (string) Str::uuid(),
+            'opened_at' => now(),
+            'status' => 'open',
         ];
     }
 }

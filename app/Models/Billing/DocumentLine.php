@@ -7,6 +7,7 @@ use App\Models\Catalog\Product;
 use App\Models\Catalog\Service;
 use App\Models\Parties\Party;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,7 @@ class DocumentLine extends Model
 {
     use HasUuids;
     use BelongsToTenant;
+    use HasFactory;
 
     protected $table = 'billing.document_lines';
 

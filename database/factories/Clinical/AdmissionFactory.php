@@ -1,14 +1,14 @@
 <?php
 
-namespace Database\Factories;
+namespace Database\Factories\Clinical;
 
-use App\Models\Finance\Receivable;
+use App\Models\Clinical\Admission;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Receivable>
+ * @extends Factory<Admission>
  */
-class ReceivableFactory extends Factory
+class AdmissionFactory extends Factory
 {
     /**
      * Define the model's default state.

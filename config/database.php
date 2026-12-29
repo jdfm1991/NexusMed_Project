@@ -98,6 +98,7 @@ return [
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
             'timezone' => 'America/Caracas',
+            'search_path' => 'public,identity,parties,catalog,billing,finance,payroll,inventory,reporting,clinical',
         ],
 
         'sqlsrv' => [
