@@ -4,6 +4,7 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\DB;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -13,7 +14,10 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // Desactivar RLS en tests (se prueba específicamente en 7.4)
-        // o configurar el tenant activo según el test
+        // Activar RLS en las tablas de billing (y las que necesites)
+        DB::statement('ALTER TABLE billing.documents ENABLE ROW LEVEL SECURITY');
+        DB::statement('ALTER TABLE billing.documents FORCE ROW LEVEL SECURITY');
+
+        
     }
 }

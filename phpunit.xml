@@ -23,6 +23,8 @@
         <env name="BCRYPT_ROUNDS" value="4" />
         <env name="CACHE_STORE" value="array" />
         <env name="DB_CONNECTION" value="pgsql" />
+        <env name="DB_USERNAME" value="nexusmed_app" />
+        <env name="DB_PASSWORD" value="20975144"/>
         <env name="DB_DATABASE" value="nexusmed_test" />
         <env name="MAIL_MAILER" value="array" />
         <env name="PULSE_ENABLED" value="false" />
